@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Axon Analytics × Factor Guatemala · Diagnóstico Operacional</title>
+  <style>
+    :root {
+      --blue-dark:    #0A1628;
+      --blue-mid:     #0D3B8C;
+      --blue-accent:  #1A6BF0;
+      --blue-light:   #EAF1FF;
+      --white:        #FFFFFF;
+      --gray-text:    #4A5568;
+      --gray-border:  #D1DCF5;
+      --success:      #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--blue-dark);
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .hero {
+      width: 100%;
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 100%);
+      padding: 56px 24px 48px;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -60px; right: -60px;
+      width: 320px; height: 320px; border-radius: 50%;
+      background: rgba(26,107,240,.15); pointer-events: none;
+    }
+    .hero::after {
+      content: ''; position: absolute; bottom: -80px; left: -40px;
+      width: 240px; height: 240px; border-radius: 50%;
+      background: rgba(26,107,240,.10); pointer-events: none;
+    }
+    .logo {
+      display: inline-flex; align-items: center; gap: 10px; margin-bottom: 28px;
+    }
+    .logo-icon {
+      width: 40px; height: 40px; background: var(--blue-accent);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { width: 22px; height: 22px; }
+    .logo-text { font-size: 20px; font-weight: 700; color: var(--white); letter-spacing: .5px; }
+    .logo-text span { color: var(--blue-accent); }
+    .hero h1 { font-size: clamp(26px,4vw,40px); font-weight: 800; color: var(--white); line-height: 1.2; margin-bottom: 16px; }
+    .hero p { font-size: 16px; color: rgba(255,255,255,.70); max-width: 580px; margin: 0 auto 32px; line-height: 1.7; }
+    .progress-wrap { max-width: 560px; margin: 0 auto; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 13px; color: rgba(255,255,255,.55); margin-bottom: 8px; }
+    .progress-bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,.15); border-radius: 99px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: var(--blue-accent); border-radius: 99px; transition: width .4s ease; width: 0%; }
+    .form-outer { width: 100%; max-width: 720px; padding: 0 16px 80px; margin-top: -2px; }
+    .section-card { background: var(--white); border-radius: 20px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,.25); display: none; }
+    .section-card.active { display: block; }
+    .section-header { background: linear-gradient(90deg, var(--blue-mid), var(--blue-accent)); padding: 20px 28px; display: flex; align-items: center; gap: 14px; }
+    .section-num { width: 36px; height: 36px; background: rgba(255,255,255,.20); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: var(--white); flex-shrink: 0; }
+    .section-title { font-size: 17px; font-weight: 700; color: var(--white); }
+    .section-subtitle { font-size: 13px; color: rgba(255,255,255,.70); margin-top: 2px; }
+    .section-body { padding: 28px; }
+    .question { margin-bottom: 28px; }
+    .question:last-child { margin-bottom: 0; }
+    .question label { display: block; font-size: 15px; font-weight: 600; color: var(--blue-dark); margin-bottom: 8px; line-height: 1.5; }
+    .question label .q-num { display: inline-block; background: var(--blue-light); color: var(--blue-accent); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-right: 8px; vertical-align: middle; }
+    .question label .hint { display: block; font-size: 12px; font-weight: 400; color: var(--gray-text); margin-top: 4px; }
+    textarea, input[type="text"] { width: 100%; border: 2px solid var(--gray-border); border-radius: 10px; padding: 12px 16px; font-size: 14px; color: var(--blue-dark); font-family: inherit; transition: border-color .2s, box-shadow .2s; background: #FAFCFF; outline: none; resize: vertical; }
+    textarea { min-height: 90px; }
+    textarea:focus, input[type="text"]:focus { border-color: var(--blue-accent); box-shadow: 0 0 0 4px rgba(26,107,240,.10); background: var(--white); }
+    textarea::placeholder, input::placeholder { color: #A0AEC0; }
+    .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; margin-top: 4px; }
+    .checkbox-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 2px solid var(--gray-border); border-radius: 10px; cursor: pointer; transition: border-color .2s, background .2s; background: #FAFCFF; }
+    .checkbox-item:hover { border-color: var(--blue-accent); background: var(--blue-light); }
+    .checkbox-item input[type="checkbox"] { display: none; }
+    .checkbox-item.checked { border-color: var(--blue-accent); background: var(--blue-light); }
+    .checkbox-check { width: 18px; height: 18px; border: 2px solid var(--gray-border); border-radius: 5px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: background .2s, border-color .2s; }
+    .checkbox-item.checked .checkbox-check { background: var(--blue-accent); border-color: var(--blue-accent); }
+    .checkbox-check svg { display: none; }
+    .checkbox-item.checked .checkbox-check svg { display: block; }
+    .checkbox-label { font-size: 13px; font-weight: 500; color: var(--blue-dark); }
+    .radio-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .radio-pill { padding: 8px 18px; border: 2px solid var(--gray-border); border-radius: 99px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--gray-text); background: #FAFCFF; transition: all .2s; user-select: none; }
+    .radio-pill:hover { border-color: var(--blue-accent); color: var(--blue-accent); }
+    .radio-pill.selected { background: var(--blue-accent); border-color: var(--blue-accent); color: var(--white); }
+    .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 32px; gap: 12px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 28px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; border: none; transition: all .2s; font-family: inherit; }
+    .btn-primary { background: var(--blue-accent); color: var(--white); box-shadow: 0 4px 16px rgba(26,107,240,.35); }
+    .btn-primary:hover { background: #1558d6; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,107,240,.45); }
+    .btn-secondary { background: var(--white); color: var(--blue-mid); border: 2px solid var(--gray-border); }
+    .btn-secondary:hover { border-color: var(--blue-accent); color: var(--blue-accent); }
+    .btn-submit { background: linear-gradient(90deg, var(--blue-mid), var(--blue-accent)); color: var(--white); box-shadow: 0 4px 20px rgba(13,59,140,.40); }
+    .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(13,59,140,.50); }
+    .success-screen { display: none; background: var(--white); border-radius: 20px; padding: 60px 40px; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,.25); }
+    .success-screen.active { display: block; }
+    .success-icon { width: 72px; height: 72px; background: #ECFDF5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; }
+    .success-screen h2 { font-size: 26px; font-weight: 800; color: var(--blue-dark); margin-bottom: 12px; }
+    .success-screen p { font-size: 15px; color: var(--gray-text); line-height: 1.7; max-width: 420px; margin: 0 auto; }
+    .footer { padding: 24px; text-align: center; font-size: 12px; color: rgba(255,255,255,.30); }
+    .step-dots { display: flex; gap: 8px; justify-content: center; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.25); transition: background .3s, width .3s; }
+    .dot.active { background: var(--blue-accent); width: 24px; border-radius: 4px; }
+    .dot.done { background: rgba(255,255,255,.55); }
+    @media (max-width: 560px) { .section-body { padding: 20px 18px; } .hero { padding: 40px 18px 40px; } .btn { padding: 11px 20px; font-size: 14px; } }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+    </div>
+    <span class="logo-text">Axon<span>Analytics</span></span>
+  </div>
+  <h1>Factor Guatemala<br>Diagnóstico Operacional</h1>
+  <p>Juan Pablo, esto toma menos de 10 minutos. Tus respuestas nos permiten llegar a la próxima conversación con soluciones concretas para Factor — no con preguntas genéricas.</p>
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="progress-label">Sección 1 de 5</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  </div>
+  <div style="margin-top:20px"><div class="step-dots" id="step-dots">
+    <div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div></div>
+</div>
+
+<div class="form-outer">
+
+  <!-- S1 — EL PORTAFOLIO -->
+  <div class="section-card active" id="section-1">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div><div class="section-title">El Portafolio</div><div class="section-subtitle">Estructura, escala y activos de Factor</div></div>
+    </div>
+    <div class="section-body">
+
+      <div class="question">
+        <label><span class="q-num">Q1</span>¿Qué tipos de activos maneja Factor actualmente?
+          <span class="hint">Selecciona todos los que apliquen — empezamos donde el impacto es mayor</span></label>
+        <div class="checkbox-grid" id="q1">
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Residencial vertical (apartamentos)</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Edificios de oficinas</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Plazas comerciales</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Residencial horizontal</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Médico / especializado</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Gestión de cartera de inversión</span></div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label><span class="q-num">Q2</span>¿Cuántos proyectos están generando ingresos activamente hoy?</label>
+        <div class="radio-pills" id="q2">
+          <div class="radio-pill" onclick="selectPill(this,'q2')">Menos de 10</div>
+          <div class="radio-pill" onclick="selectPill(this,'q2')">10–20</div>
+          <div class="radio-pill" onclick="selectPill(this,'q2')">20–35</div>
+          <div class="radio-pill" onclick="selectPill(this,'q2')">35+</div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label><span class="q-num">Q3</span>¿Cuál es el perfil principal de sus compradores e inquilinos?
+          <span class="hint">Selecciona todos los que apliquen</span></label>
+        <div class="checkbox-grid" id="q3">
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Inversionistas locales</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Compradores extranjeros / diáspora</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Familias para vivienda propia</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Empresas / arrendatarios corporativos</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Comercios / locatarios de plaza</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Profesionales médicos / clínicas</span></div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label><span class="q-num">Q4</span>¿Cuántas relaciones activas de arrendamiento o administración maneja el equipo hoy?
+          <span class="hint">Inquilinos de plazas, oficinas, residencial en renta — suma aproximada</span></label>
+        <div class="radio-pills" id="q4">
+          <div class="radio-pill" onclick="selectPill(this,'q4')">Menos de 50</div>
+          <div class="radio-pill" onclick="selectPill(this,'q4')">50–100</div>
+          <div class="radio-pill" onclick="selectPill(this,'q4')">100–200</div>
+          <div class="radio-pill" onclick="selectPill(this,'q4')">200+</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- S2 — PROSPECTOS Y VENTAS -->
+  <div class="section-card" id="section-2">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div><div class="section-title">Prospectos y Ventas</div><div class="section-subtitle">Cómo llegan los leads y cómo los atienden</div></div>
+    </div>
+    <div class="section-body">
+
+      <div class="question">
+        <label><span class="q-num">Q5</span>¿Cómo contactan hoy los prospectos a Factor?
+          <span class="hint">Selecciona todos los canales activos</span></label>
+        <div class="checkbox-grid" id="q5">
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">WhatsApp</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Formulario web</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Llamada directa</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Referidos / boca a boca</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Corredores / brokers externos</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Redes sociales / Meta Ads</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Visita directa a showroom</span></div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label><span class="q-num">Q6</span>¿Qué pasa cuando un prospecto escribe fuera del horario de oficina?</label>
+        <div class="radio-pills" id="q6">
+          <div class="radio-pill" onclick="selectPill(this,'q6')">Respuesta automática</div>
+          <div class="radio-pill" onclick="selectPill(this,'q6')">Respondemos al día hábil siguiente</div>
+          <div class="radio-pill" onclick="selectPill(this,'q6')">Depende del asesor de turno</div>
+          <div class="radio-pill" onclick="selectPill(this,'q6')">Frecuentemente no se responde</div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label><span class="q-num">Q7</span>¿Cuánto tiempo tarda en promedio el primer contacto con un nuevo prospecto?</label>
+        <div class="radio-pills" id="q7">
+          <div class="radio-pill" onclick="selectPill(this,'q7')">Inmediato — menos de 5 min</div>
+          <div class="radio-pill" onclick="selectPill(this,'q7')">Menos de 1 hora</div>
+          <div class="radio-pill" onclick="selectPill(this,'q7')">Varias horas</div>
+          <div class="radio-pill" onclick="selectPill(this,'q7')">Al día siguiente o más</div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label><span class="q-num">Q8</span>¿Cómo gestionan hoy el seguimiento a prospectos y el pipeline de ventas?
+          <span class="hint">Selecciona todos los que apliquen</span></label>
+        <div class="checkbox-grid" id="q8">
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">CRM formal (HubSpot, Salesforce, otro)</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Excel / Google Sheets</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Hilos de WhatsApp</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Hilos de correo electrónico</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Sin sistema formal</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- S3 — OPERACIONES Y VISIBILIDAD -->
+  <div class="section-card" id="section-3">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div><div class="section-title">Operaciones y Visibilidad</div><div class="section-subtitle">Control del portafolio y cuellos de botella</div></div>
+    </div>
+    <div class="section-body">
+
+      <div class="question">
+        <label><span class="q-num">Q9</span>¿La dirección tiene visibilidad en tiempo real del desempeño de todos los proyectos y activos?</label>
+        <div class="radio-pills" id="q9">
+          <div class="radio-pill" onclick="selectPill(this,'q9')">Sí — dashboard en vivo</div>
+          <div class="radio-pill" onclick="selectPill(this,'q9')">Parcial — algunos proyectos</div>
+          <div class="radio-pill" onclick="selectPill(this,'q9')">Reportes manuales semanales/mensuales</div>
+          <div class="radio-pill" onclick="selectPill(this,'q9')">Sin vista unificada del portafolio</div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label><span class="q-num">Q10</span>¿Cómo gestionan hoy los vencimientos de contratos, renovaciones y cobros de arrendamiento?
+          <span class="hint">Cuéntanos el proceso actual — quién lo maneja, con qué herramienta, y dónde falla</span></label>
+        <textarea placeholder="Ej: equipo administrativo lleva Excel por plaza, alertas manuales por correo, a veces se nos pasan renovaciones..." id="q10"></textarea>
+      </div>
+
+      <div class="question">
+        <label><span class="q-num">Q11</span>¿Cuál es el mayor cuello de botella operacional en Factor hoy?
+          <span class="hint">El proceso que más tiempo consume o más errores genera en el equipo</span></label>
+        <textarea placeholder="Ej: coordinación entre proyectos, seguimiento a prospectos, reportes para inversionistas, administración de plazas..." id="q11"></textarea>
+      </div>
+
+      <div class="question">
+        <label><span class="q-num">Q12</span>¿Cómo está distribuido el equipo entre ventas y operaciones/administración?</label>
+        <div class="radio-pills" id="q12">
+          <div class="radio-pill" onclick="selectPill(this,'q12')">Mayoría en ventas</div>
+          <div class="radio-pill" onclick="selectPill(this,'q12')">Mitad y mitad</div>
+          <div class="radio-pill" onclick="selectPill(this,'q12')">Mayoría en operaciones/admin</div>
+          <div class="radio-pill" onclick="selectPill(this,'q12')">Roles combinados — todos hacen de todo</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- S4 — TECNOLOGÍA Y DATOS -->
+  <div class="section-card" id="section-4">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div><div class="section-title">Tecnología y Datos</div><div class="section-subtitle">Herramientas actuales y flujo de información</div></div>
+    </div>
+    <div class="section-body">
+
+      <div class="question">
+        <label><span class="q-num">Q13</span>¿Qué plataformas usa Factor actualmente?
+          <span class="hint">Selecciona todas las que apliquen</span></label>
+        <div class="checkbox-grid" id="q13">
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">CRM (HubSpot, Salesforce, Zoho)</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">ERP / Software contable</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Google Workspace</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Microsoft 365</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Software inmobiliario especializado</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">WhatsApp Business</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Sistema propio / desarrollado a medida</span></div>
+          <div class="checkbox-item" onclick="toggleCheck(this)"><input type="checkbox"/><div class="checkbox-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="checkbox-label">Principalmente Excel y correo</span></div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label><span class="q-num">Q14</span>¿Los datos financieros y operativos del portafolio están centralizados o separados por proyecto?</label>
+        <div class="radio-pills" id="q14">
+          <div class="radio-pill" onclick="selectPill(this,'q14')">Unificados — un solo sistema</div>
+          <div class="radio-pill" onclick="selectPill(this,'q14')">Parcialmente consolidados</div>
+          <div class="radio-pill" onclick="selectPill(this,'q14')">Cada proyecto maneja por separado</div>
+          <div class="radio-pill" onclick="selectPill(this,'q14')">Mayormente en planillas individuales</div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label><span class="q-num">Q15</span>¿Han intentado usar IA o herramientas de automatización en alguna parte del negocio?
+          <span class="hint">¿Qué probaron? ¿Qué resultado tuvieron? Si no — escribe "Aún no".</span></label>
+        <textarea placeholder="Ej: chatbot en el sitio web, automatización de reportes, IA para análisis de mercado..." id="q15"></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- S5 — PRIORIDADES Y DECISIONES -->
+  <div class="section-card" id="section-5">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div><div class="section-title">Prioridades y Decisiones</div><div class="section-subtitle">Hacia dónde va Factor y cómo deciden</div></div>
+    </div>
+    <div class="section-body">
+
+      <div class="question">
+        <label><span class="q-num">Q16</span>¿Cuál es la prioridad principal de Factor para 2026?
+          <span class="hint">Ej: acelerar ventas de apartamentos, mejorar ocupación de plazas, expandir portafolio, reducir carga operativa, atraer más inversionistas...</span></label>
+        <textarea placeholder="Tu objetivo más importante este año..." id="q16"></textarea>
+      </div>
+
+      <div class="question">
+        <label><span class="q-num">Q17</span>¿Quién más está involucrado en decisiones sobre inversión en tecnología o nuevos sistemas?</label>
+        <div class="radio-pills" id="q17">
+          <div class="radio-pill" onclick="selectPill(this,'q17')">Solo yo decido</div>
+          <div class="radio-pill" onclick="selectPill(this,'q17')">Yo + socio / director</div>
+          <div class="radio-pill" onclick="selectPill(this,'q17')">Requiere aprobación de junta / inversionistas</div>
+          <div class="radio-pill" onclick="selectPill(this,'q17')">Hay comité de tecnología / operaciones</div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label><span class="q-num">Q18</span>Si Axon pudiera resolver UNA sola cosa en Factor en los próximos 90 días — ¿qué debería ser?
+          <span class="hint">Sé directo. Esto es lo más importante que nos puedes decir.</span></label>
+        <textarea placeholder="El problema de mayor impacto a resolver primero..." id="q18"></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <path d="M6 16L12 22L26 8" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>¡Listo, Juan Pablo. Gracias!</h2>
+    <p>Tus respuestas fueron copiadas y se abrió WhatsApp para que las envíes directamente. Si no se abrió automáticamente, pega las respuestas en un mensaje de WhatsApp al +1 929-990-3858.</p>
+    <p style="margin-top:16px;font-size:13px;color:#A0AEC0">Nos comunicamos pronto. — Axon Analytics</p>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-row" id="nav-row">
+    <button class="btn btn-secondary" id="btn-back" onclick="navigate(-1)" style="display:none">← Anterior</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-primary" id="btn-next" onclick="navigate(1)">Siguiente →</button>
+    <button class="btn btn-submit" id="btn-submit" onclick="copyAndSend()" style="display:none">Copiar y Enviar por WhatsApp ✓</button>
+  </div>
+
+</div>
+
+<div class="footer">© 2026 Axon Analytics · Diagnóstico Confidencial</div>
+
+<script>
+  let current = 1;
+  const total = 5;
+
+  function updateUI() {
+    for (let i = 1; i <= total; i++)
+      document.getElementById('section-' + i).classList.toggle('active', i === current);
+    const dots = document.querySelectorAll('.dot');
+    dots.forEach((d, i) => {
+      d.classList.remove('active','done');
+      if (i + 1 === current) d.classList.add('active');
+      else if (i + 1 < current) d.classList.add('done');
+    });
+    const pct = Math.round(((current - 1) / total) * 100);
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-pct').textContent = pct + '%';
+    document.getElementById('progress-label').textContent = 'Sección ' + current + ' de ' + total;
+    document.getElementById('btn-back').style.display  = current > 1 ? 'inline-flex' : 'none';
+    document.getElementById('btn-next').style.display   = current < total ? 'inline-flex' : 'none';
+    document.getElementById('btn-submit').style.display = current === total ? 'inline-flex' : 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function navigate(dir) {
+    current = Math.min(Math.max(1, current + dir), total);
+    updateUI();
+  }
+
+  function toggleCheck(el) { el.classList.toggle('checked'); }
+
+  function selectPill(el, groupId) {
+    document.getElementById(groupId).querySelectorAll('.radio-pill').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function getChecked(id) {
+    const g = document.getElementById(id);
+    if (!g) return '';
+    return Array.from(g.querySelectorAll('.checkbox-item.checked .checkbox-label')).map(e => e.textContent.trim()).join(', ') || 'No seleccionado';
+  }
+
+  function getSelected(id) {
+    const g = document.getElementById(id);
+    if (!g) return '';
+    const s = g.querySelector('.radio-pill.selected');
+    return s ? s.textContent.trim() : 'No seleccionado';
+  }
+
+  function getText(id) {
+    const el = document.getElementById(id);
+    return el ? (el.value.trim() || 'Sin respuesta') : 'Sin respuesta';
+  }
+
+  function copyAndSend() {
+    const lines = [
+      '--- DIAGNÓSTICO AXON ANALYTICS — FACTOR GUATEMALA ---',
+      '',
+      'Q1  - Tipos de activos: '                        + getChecked('q1'),
+      'Q2  - Proyectos generando ingresos hoy: '        + getSelected('q2'),
+      'Q3  - Perfil de compradores/inquilinos: '        + getChecked('q3'),
+      'Q4  - Relaciones activas de arrendamiento: '     + getSelected('q4'),
+      'Q5  - Canales de contacto de prospectos: '       + getChecked('q5'),
+      'Q6  - Atención fuera de horario: '               + getSelected('q6'),
+      'Q7  - Tiempo de primer contacto: '               + getSelected('q7'),
+      'Q8  - Gestión de prospectos/pipeline: '          + getChecked('q8'),
+      'Q9  - Visibilidad del portafolio: '              + getSelected('q9'),
+      'Q10 - Gestión de contratos y renovaciones: '     + getText('q10'),
+      'Q11 - Mayor cuello de botella operacional: '     + getText('q11'),
+      'Q12 - Distribución del equipo: '                 + getSelected('q12'),
+      'Q13 - Plataformas en uso: '                      + getChecked('q13'),
+      'Q14 - Centralización de datos: '                 + getSelected('q14'),
+      'Q15 - Experiencia previa con IA/automatización: '+ getText('q15'),
+      'Q16 - Prioridad principal 2026: '                + getText('q16'),
+      'Q17 - Autoridad de decisión en tecnología: '     + getSelected('q17'),
+      'Q18 - Una sola cosa a resolver en 90 días: '     + getText('q18'),
+      '',
+      '--- FIN DEL DIAGNÓSTICO ---'
+    ];
+    const text = lines.join('\n');
+    const waMsg = encodeURIComponent(text);
+    const showSuccess = () => {
+      for (let i = 1; i <= total; i++) document.getElementById('section-' + i).classList.remove('active');
+      document.getElementById('nav-row').style.display = 'none';
+      document.getElementById('progress-fill').style.width = '100%';
+      document.getElementById('progress-pct').textContent = '100%';
+      document.getElementById('progress-label').textContent = 'Completado';
+      document.querySelectorAll('.dot').forEach(d => { d.classList.remove('active'); d.classList.add('done'); });
+      document.getElementById('success-screen').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    navigator.clipboard.writeText(text).then(() => {
+      showSuccess();
+      window.open('https://wa.me/19299903858?text=' + waMsg, '_blank');
+    }).catch(() => {
+      window.open('https://wa.me/19299903858?text=' + waMsg, '_blank');
+      showSuccess();
+    });
+  }
+
+  updateUI();
+</script>
+</body>
+</html>
